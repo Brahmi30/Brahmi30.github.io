@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konada Brahmi | GenAI Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07100b;--panel:#0c1a12;--line:#1c3a28;--fg:#b8e8c8;--dim:#5f8f73;--hi:#4dff91;--warn:#ffd24d;--link:#6fd3ff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:15px/1.65 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+body{padding:clamp(10px,3vw,40px);display:flex;justify-content:center}
+.term{width:100%;max-width:900px;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden;box-shadow:0 0 40px rgba(77,255,145,.08)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--dim);font-size:13px}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--line);display:inline-block}
+.bar i:first-child{background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{margin-left:8px}
+#screen{padding:18px 20px;min-height:70vh}
+.ln{white-space:pre-wrap;word-break:break-word;margin:0 0 2px}
+.p{color:var(--hi)}.d{color:var(--dim)}.h{color:var(--hi);font-weight:700}.w{color:var(--warn)}
+.big{font-size:clamp(22px,5vw,38px);font-weight:700;color:var(--hi);line-height:1.2;margin:8px 0}
+a{color:var(--link)}
+.proj{border-left:2px solid var(--line);padding:2px 0 2px 14px;margin:12px 0}
+.proj b{color:var(--hi)}
+.tag{color:var(--warn)}
+.cmds{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+button{font:inherit;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--hi);color:var(--hi);outline:none}
+form{display:flex;gap:8px;align-items:center;margin-top:12px}
+input{flex:1;min-width:0;background:transparent;border:0;color:var(--fg);font:inherit;caret-color:var(--hi)}
+input:focus{outline:none}
+</style>
+</head>
+<body>
+<main class="term">
+  <div class="bar"><i></i><i></i><i></i><span>brahmi@portfolio: ~</span></div>
+  <div id="screen" aria-live="polite"></div>
+</main>
+
+<script>
+/* EDIT THIS BLOCK: replace placeholders with details from your resume */
+const ME = {
+  name: "Konada Brahmi",
+  role: "GenAI engineer in progress",
+  tagline: "I build AI that retrieves, reasons and stays safe.",
+  github: "https://github.com/brahmi30",
+  linkedin: "https://linkedin.com/in/konada-brahmi-a495bb339",
+  email: "brahmijash@gmail.com"
+};
+const PROJECTS = [
+  {
+    n: "DocuMind",
+    t: "Multi-format RAG System | Python, FastAPI, Streamlit, ChromaDB, BM25, Sentence Transformers, Groq",
+    d: "Built a full-stack RAG application supporting PDF, DOCX, TXT, MD and CSV uploads with grounded answers and source citations. Implemented hybrid vector and BM25 retrieval, query rewriting and answerability filtering. Improved held-out retrieval Hit@4 from 90.9% to 100% (11/11 questions). Includes 10 passing automated tests and an interactive RAG pipeline visualizer.",
+    github: "https://github.com/Brahmi30/documind_RAG",
+    demo: "https://learn-rage-with-me.streamlit.app/"
+  },
+  {
+    n: "Real-Time AI Surveillance System",
+    t: "Computer Vision | Python, Flask, YOLOv8, DeepFace, OpenCV",
+    d: "Developed a real-time surveillance application for face recognition and aircraft detection. Integrated YOLOv8 for object detection and DeepFace for face recognition. Implemented separate capture and inference threads, cosine-distance matching and CSV-based surveillance logging.",
+    github: "https://github.com/Brahmi30/HAL_SURVEILLANCE_PROJECT"
+  }
+];
+const SKILLS = {
+  "languages": "Python, SQL",
+  "genai": "RAG, LangChain, LangGraph, MCP, guardrails, structured output with Pydantic",
+  "learning": "evaluation with LangSmith, FastAPI, Docker, deployment"
+};
+
+const screen = document.getElementById("screen");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function line(html, cls){
+  const p = document.createElement("p");
+  p.className = "ln " + (cls||"");
+  p.innerHTML = html;
+  screen.appendChild(p);
+  return p;
+}
+function typeLine(text, cls){
+  return new Promise(res => {
+    const p = line("", cls);
+    if (reduce){ p.textContent = text; return res(); }
+    let i = 0;
+    const t = setInterval(() => {
+      p.textContent = text.slice(0, ++i);
+      if (i >= text.length){ clearInterval(t); res(); }
+    }, 18);
+  });
+}
+function echo(cmd){ line('<span class="p">brahmi@portfolio:~$</span> ' + esc(cmd)); }
+
+const OUT = {
+  about(){
+    line('<div class="big">' + esc(ME.name) + '</div>');
+    line(esc(ME.role), "h");
+    line(esc(ME.tagline));
+    line("Fresher, learning in public. Every project here has code I wrote and can explain line by line.", "d");
+  },
+  projects(){
+  PROJECTS.forEach(p => {
+    const d = document.createElement("div");
+    d.className = "proj";
+
+    d.innerHTML =
+      '<b>' + esc(p.n) + '/</b><br>' +
+      '<span class="tag">' + esc(p.t) + '</span><br>' +
+      esc(p.d) +
+      '<br><br>' +
+      '<a href="' + esc(p.github) + '" target="_blank" rel="noopener">[GitHub]</a>' +
+      (p.demo
+        ? ' &nbsp; <a href="' + esc(p.demo) + '" target="_blank" rel="noopener">[Live Demo]</a>'
+        : '');
+
+    screen.appendChild(d);
+  });
+},
+  skills(){
+    Object.entries(SKILLS).forEach(([k,v]) => line('<span class="h">' + esc(k) + '</span>  ' + esc(v)));
+  },
+  contact(){
+    line('github    <a href="' + ME.github + '" target="_blank" rel="noopener">' + esc(ME.github) + '</a>');
+    line('linkedin  <a href="' + ME.linkedin + '" target="_blank" rel="noopener">' + esc(ME.linkedin) + '</a>');
+    line('email     <a href="mailto:' + ME.email + '">' + esc(ME.email) + '</a>');
+  },
+  help(){
+    line("Available commands: about, projects, skills, contact, clear, help");
+  }
+};
+
+function run(cmd){
+  cmd = cmd.trim().toLowerCase();
+  if (!cmd) return;
+  document.getElementById("live")?.remove();
+  echo(cmd);
+  if (cmd === "clear"){ screen.innerHTML = ""; }
+  else if (OUT[cmd]) OUT[cmd]();
+  else line('command not found: ' + esc(cmd) + '. Type help to see what works.', "w");
+  renderPrompt();
+  window.scrollTo({top: document.body.scrollHeight, behavior: reduce ? "auto" : "smooth"});
+}
+
+function renderPrompt(){
+  const box = document.createElement("div");
+  box.id = "live";
+  const cmds = document.createElement("div");
+  cmds.className = "cmds";
+  ["about","projects","skills","contact","help"].forEach(c => {
+    const b = document.createElement("button");
+    b.textContent = c;
+    b.onclick = () => run(c);
+    cmds.appendChild(b);
+  });
+  const f = document.createElement("form");
+  f.innerHTML = '<span class="p">brahmi@portfolio:~$</span><input aria-label="Type a command" autocomplete="off" spellcheck="false" autocapitalize="off">';
+  f.onsubmit = e => { e.preventDefault(); const i = f.querySelector("input"); const v = i.value; i.value = ""; run(v); };
+  box.appendChild(cmds); box.appendChild(f);
+  screen.appendChild(box);
+}
+
+(async function boot(){
+  await typeLine("$ ssh brahmi@portfolio", "p");
+  await typeLine("connecting... connected.", "d");
+  await typeLine("Welcome. Type a command or tap a button below.", "d");
+  OUT.about();
+  renderPrompt();
+})();
+</script>
+</body>
+</html>
